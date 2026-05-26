@@ -1,4 +1,4 @@
-from datetime import datetime
+﻿from datetime import datetime
 
 
 DEFAULT_COMMANDS = [
@@ -15,6 +15,18 @@ DEFAULT_COMMANDS = [
             "action": "login",
             "username": "demo_user",
             "token": "replace-me",
+        },
+    },
+    {
+        "name": "Handshake",
+        "payload": {
+            "action": "handshake",
+            "clientId": "demo-client",
+            "token": "replace-me",
+            "capabilities": {
+                "deviceType": "sensor",
+                "firmwareVersion": "1.0.0",
+            },
         },
     },
     {
@@ -46,6 +58,13 @@ DEFAULT_COMMANDS = [
         },
     },
 ]
+
+
+def get_default_handshake_payload() -> dict:
+    return next(
+        (command["payload"] for command in DEFAULT_COMMANDS if command["name"] == "Handshake"),
+        {},
+    )
 
 
 class AppLogger:

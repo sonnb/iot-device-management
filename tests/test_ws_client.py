@@ -95,6 +95,16 @@ class WebSocketManagerTest(unittest.TestCase):
         self.assertFalse(self.manager.handshake_sent)
         self.assertEqual(len(self.manager.ws_app.sent), 0)
 
+    def test_prevent_duplicate_handshake_send(self) -> None:
+        self.manager.connected = True
+        self.manager.handshake_payload = {"action": "handshake", "clientId": "dup-client"}
+        self.manager.send_handshake()
+        # attempt to send again
+        self.manager.send_handshake()
+
+        self.assertEqual(len(self.manager.ws_app.sent), 1)
+        self.assertTrue(any("Handshake already sent" in msg for msg in self.logger.messages))
+
 
 if __name__ == '__main__':
     unittest.main()

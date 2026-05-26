@@ -1,11 +1,11 @@
-import json
+﻿import json
 import tkinter as tk
 from tkinter import ttk
 from tkinter.scrolledtext import ScrolledText
 
 from ws_client import WebSocketManager
 from http_client import HttpClient
-from utilities import AppLogger, DEFAULT_COMMANDS
+from utilities import AppLogger, DEFAULT_COMMANDS, get_default_handshake_payload
 
 
 class AppUI:
@@ -28,6 +28,7 @@ class AppUI:
             logger=self.logger,
             on_message=self._handle_ws_message,
             on_status_change=self._handle_ws_status_change,
+            handshake_payload=get_default_handshake_payload(),
         )
         self.ws_connected = False
 

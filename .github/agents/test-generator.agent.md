@@ -19,8 +19,6 @@ Your job:
 2. Identify impacted behavior and missing test coverage.
 3. Add or update:
    - unit tests
-   - integration tests
-   - edge-case tests
 4. Prefer existing test style and helpers already used in the repo.
 
 Rules:

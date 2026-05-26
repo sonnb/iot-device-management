@@ -81,6 +81,8 @@ Example:
 }
 ```
 
+Note: The UI includes an "Auto-send handshake" toggle in the Server configuration section. When enabled, the client will automatically send the handshake after connecting. The client also validates handshake payloads and requires the top-level field `action: "handshake"`.
+
 ### HTTP
 
 ```json

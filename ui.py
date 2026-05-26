@@ -18,6 +18,7 @@ class AppUI:
         self.selected_option = tk.IntVar(value=0)
         self.ws_url_var = tk.StringVar(value="ws://localhost:8765/ws")
         self.http_url_var = tk.StringVar(value="http://localhost:8765")
+        self.auto_send_handshake_var = tk.BooleanVar(value=True)
 
         self.request_text = None
         self.log_text = None
@@ -30,6 +31,8 @@ class AppUI:
             on_status_change=self._handle_ws_status_change,
             handshake_payload=get_default_handshake_payload(),
         )
+        # keep manager in sync with UI toggle
+        self.ws_manager.auto_send_handshake = self.auto_send_handshake_var.get()
         self.ws_connected = False
 
         self._configure_style()
@@ -87,6 +90,14 @@ class AppUI:
         ttk.Label(frame, text="HTTP Base URL:").grid(row=1, column=0, sticky="w", padx=8, pady=6)
         ttk.Entry(frame, textvariable=self.http_url_var).grid(row=1, column=1, sticky="ew", padx=8, pady=6)
 
+        # Auto-send handshake toggle
+        ttk.Checkbutton(
+            frame,
+            text="Auto-send handshake",
+            variable=self.auto_send_handshake_var,
+            command=self._on_auto_handshake_toggle,
+        ).grid(row=2, column=0, columnspan=2, sticky="w", padx=8, pady=6)
+
     def _build_request_section(self) -> None:
         frame = ttk.LabelFrame(self.root, text="Command / Request")
         frame.grid(row=3, column=0, sticky="nsew", padx=12, pady=6)
@@ -137,6 +148,14 @@ class AppUI:
             self.logger.log("Default command selection cleared.")
             return
         self._load_default_command(selected - 1)
+
+    def _on_auto_handshake_toggle(self) -> None:
+        enabled = self.auto_send_handshake_var.get()
+        try:
+            self.ws_manager.auto_send_handshake = enabled
+        except Exception:
+            pass
+        self.logger.log(f"Auto-send handshake set to {enabled}.")
 
     def _load_default_command(self, index: int) -> None:
         payload = DEFAULT_COMMANDS[index]["payload"]

@@ -21,6 +21,8 @@ class WebSocketManager:
         self.connected = False
         self.handshake_payload = handshake_payload
         self.handshake_sent = False
+        self.handshake_acknowledged = False
+        self.auto_send_handshake = True
 
     def connect(self, ws_url: str) -> None:
         if self.connected:
@@ -127,6 +129,7 @@ class WebSocketManager:
         self.connected = value
         if not value:
             self.handshake_sent = False
+            self.handshake_acknowledged = False
 
         if self.on_status_change:
             self.on_status_change(value)
@@ -134,10 +137,22 @@ class WebSocketManager:
     def _on_open(self, _ws) -> None:
         self._set_connected(True)
         self.logger.log("WebSocket connected.")
-        if self.handshake_payload:
+        if self.auto_send_handshake and self.handshake_payload:
             self.send_handshake()
 
     def _on_message(self, _ws, message: str) -> None:
+        # Attempt to detect handshake acknowledgement messages before delegating
+        try:
+            payload = json.loads(message)
+            if isinstance(payload, dict):
+                action = payload.get("action")
+                if action == "handshake_ack":
+                    self.handshake_acknowledged = True
+                    self.logger.log("Handshake acknowledged by server.")
+        except Exception:
+            # Non-JSON or other parse error — ignore for handshake handling
+            pass
+
         if self.on_message:
             self.on_message(message)
             return

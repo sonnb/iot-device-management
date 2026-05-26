@@ -75,6 +75,26 @@ class WebSocketManagerTest(unittest.TestCase):
         self.assertTrue(self.manager.handshake_sent)
         self.assertEqual(len(self.manager.ws_app.sent), 1)
 
+    def test_handshake_acknowledged_on_message(self) -> None:
+        self.manager.handshake_payload = {"action": "handshake"}
+        self.manager.ws_app = StubWebSocketApp()
+        # simulate receiving an acknowledgement message
+        ack_msg = json.dumps({"action": "handshake_ack", "status": "ok"})
+        self.manager._on_message(None, ack_msg)
+
+        self.assertTrue(self.manager.handshake_acknowledged)
+        self.assertTrue(any("Handshake acknowledged" in msg for msg in self.logger.messages))
+
+    def test_auto_send_toggle_prevents_handshake_on_open(self) -> None:
+        self.manager.handshake_payload = {"action": "handshake"}
+        self.manager.auto_send_handshake = False
+        self.manager.ws_app = StubWebSocketApp()
+        self.manager._on_open(None)
+
+        self.assertTrue(self.manager.connected)
+        self.assertFalse(self.manager.handshake_sent)
+        self.assertEqual(len(self.manager.ws_app.sent), 0)
+
 
 if __name__ == '__main__':
     unittest.main()
